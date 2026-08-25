@@ -3,6 +3,7 @@ package com.example.orderup.modelDominio;
 import java.io.Serializable;
 
 public class Mesa implements Serializable{
+       private static final long serialVersionUID = 1L;
     private int NumeroMesa, Disponibilidade;
 
     public Mesa(int NumeroMesa, int Disponibilidade) {

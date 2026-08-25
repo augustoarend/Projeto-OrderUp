@@ -2,7 +2,9 @@ package com.example.orderup.modelDominio;
 
 import java.io.Serializable;
 
-public class Administrador implements Serializable{
+public class Administrador implements Serializable {
+
+    private static final long serialVersionUID = 1L;
     private String email, senha;
     private int id;
 
@@ -40,6 +42,5 @@ public class Administrador implements Serializable{
     public String toString() {
         return "Administrador{" + "email=" + email + ", senha=" + senha + ", id=" + id + '}';
     }
-    
-    
+
 }

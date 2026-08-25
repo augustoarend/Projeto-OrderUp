@@ -123,6 +123,33 @@ public class TratarCliente extends Thread {
                         out.writeObject(nome);
                         break;
                     }
+                    case "listarGarcons": {
+                        GarcomDao garcomDao = new GarcomDao(conexao);
+                        List<Garcom> listaGarcons = garcomDao.listarGarcons();
+                        out.writeObject(listaGarcons);
+                        break;
+                    }
+                    case "inserirGarcom": {
+                        Garcom garcom = (Garcom) in.readObject();
+                        GarcomDao garcomDao = new GarcomDao(conexao);
+                        boolean sucesso = garcomDao.inserirGarcom(garcom);
+                        out.writeObject(sucesso);
+                        break;
+                    }
+                    case "atualizarGarcom": {
+                        Garcom garcom = (Garcom) in.readObject();
+                        GarcomDao garcomDao = new GarcomDao(conexao);
+                        boolean sucesso = garcomDao.atualizarGarcom(garcom);
+                        out.writeObject(sucesso);
+                        break;
+                    }
+                    case "excluirGarcom": {
+                        String cpf = (String) in.readObject();
+                        GarcomDao garcomDao = new GarcomDao(conexao);
+                        boolean sucesso = garcomDao.excluirGarcom(cpf);
+                        out.writeObject(sucesso);
+                        break;
+                    }
                     default: {
                         out.writeObject("Comando não reconhecido");
                         break;

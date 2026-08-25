@@ -3,6 +3,7 @@ package com.example.orderup.modelDominio;
 import java.io.Serializable;
 
 public class PedidoProduto implements Serializable{
+       private static final long serialVersionUID = 1L;
     private String Observacao;
     private int fk_Produto_IdProduto, fk_Pedido_IdPedido, Quantidade;
     private double precoUnitario;

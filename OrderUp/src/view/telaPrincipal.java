@@ -55,6 +55,7 @@ public class telaPrincipal extends javax.swing.JFrame {
 
         btnGarcom.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         btnGarcom.setText("GARÇONS");
+        btnGarcom.addActionListener(this::btnGarcomActionPerformed);
 
         btnMesa.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         btnMesa.setText("MESAS");
@@ -123,6 +124,12 @@ public class telaPrincipal extends javax.swing.JFrame {
         tela.setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btnMesaActionPerformed
+
+    private void btnGarcomActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGarcomActionPerformed
+        garcons tela = new garcons();
+        tela.setVisible(true);
+        this.dispose();
+    }//GEN-LAST:event_btnGarcomActionPerformed
 
     /**
      * @param args the command line arguments

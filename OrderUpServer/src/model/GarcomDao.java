@@ -121,6 +121,22 @@ public class GarcomDao {
             return false;
         }
     }
+    public boolean atualizarGarcom(Garcom garcom) {
+    String sql = "UPDATE Garcom SET nome = ?, senha = ? WHERE cpf = ?";
+
+    try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+        stmt.setString(1, garcom.getNome());
+        stmt.setString(2, gerarHash(garcom.getSenha()));
+        stmt.setString(3, garcom.getCpf());
+
+        int linhasAfetadas = stmt.executeUpdate();
+        return linhasAfetadas > 0;
+
+    } catch (SQLException e) {
+        System.err.println("Erro ao atualizar garçom: " + e.getMessage());
+        return false;
+    }
+}
 
     private String gerarHash(String senha) {
         try {

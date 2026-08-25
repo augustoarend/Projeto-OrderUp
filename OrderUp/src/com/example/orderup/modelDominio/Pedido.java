@@ -4,6 +4,7 @@ import java.io.Serializable;
 import java.time.LocalDate;
 
 public class Pedido implements Serializable {
+       private static final long serialVersionUID = 1L;
 
     private String Status, fk_Garcom_Cpf;
     private int idPedido, fk_Mesa_NumeroMesa;
