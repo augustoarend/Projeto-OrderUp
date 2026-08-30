@@ -17,6 +17,7 @@ public class produtos extends javax.swing.JFrame {
      */
     public produtos() {
         initComponents();
+        setLocationRelativeTo(null);
     }
 
     /**

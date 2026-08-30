@@ -1,5 +1,6 @@
 package model;
 
+import com.example.orderup.modelDominio.Administrador;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -9,7 +10,7 @@ import java.util.List;
 import com.example.orderup.modelDominio.Mesa;
 
 public class MesaDao {
-    
+
     private Connection conexao;
 
     public MesaDao(Connection conexao) {
@@ -17,69 +18,102 @@ public class MesaDao {
     }
 
     public boolean inserirMesa(Mesa mesa) {
-        String sql = "INSERT INTO mesa (NumeroMesa, Disponibilidade) VALUES (?, ?)";
+        if (mesa == null || mesa.getAdministrador() == null) {
+            System.err.println("Erro ao inserir mesa: Objeto mesa ou Administrador está nulo.");
+            return false;
+        }
+
+        String sql = "INSERT INTO Mesa (NumeroMesa, disponibilidade, fk_Administrador_IdAdm) VALUES (?, ?, ?)";
 
         try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
             stmt.setInt(1, mesa.getNumeroMesa());
             stmt.setInt(2, mesa.getDisponibilidade());
-
+            stmt.setInt(3, mesa.getAdministrador().getId());
             stmt.execute();
-            return true; 
-            
+
+            return true;
         } catch (SQLException e) {
-            System.err.println("Erro ao cadastrar mesa: " + e.getMessage());
+            System.err.println("Erro ao inserir mesa: " + e.getMessage());
             return false;
         }
     }
 
-    public List<Mesa> listarMesas() {
-        String sql = "SELECT * FROM mesa ORDER BY NumeroMesa ASC";
-        List<Mesa> listaMesas = new ArrayList<>();
-
-        try (PreparedStatement stmt = conexao.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-
+  public List<Mesa> listarMesas(int idAdmin) {
+    String sql = "SELECT * FROM Mesa WHERE fk_Administrador_IdAdm = ? ORDER BY NumeroMesa ASC";
+    List<Mesa> listaMesas = new ArrayList<>();
+    try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+        stmt.setInt(1, idAdmin);
+        try (ResultSet rs = stmt.executeQuery()) {
             while (rs.next()) {
                 int numero = rs.getInt("NumeroMesa");
-                int disponibilidade = rs.getInt("Disponibilidade"); 
-                
-                Mesa mesa = new Mesa(numero, disponibilidade);
-                listaMesas.add(mesa);
-            }
-            
-        } catch (SQLException e) {
-            System.err.println("Erro ao listar mesas: " + e.getMessage());
-        }
-        
-        return listaMesas;
-    }
+                int disponibilidade = rs.getInt("disponibilidade");
 
-    public boolean atualizarDisponibilidade(int numero, int novaDisponibilidade) { 
-        String sql = "UPDATE mesa SET Disponibilidade = ? WHERE NumeroMesa = ?";
+                Administrador admin = new Administrador(idAdmin); // usa o construtor Administrador(int id)
+                listaMesas.add(new Mesa(numero, disponibilidade, admin));
+            }
+        }
+    } catch (SQLException e) {
+        System.err.println("Erro ao listar mesas: " + e.getMessage());
+    }
+    return listaMesas;
+}
+
+    public boolean atualizarDisponibilidade(int numero, int novaDisponibilidade) {
+        String sql = "UPDATE Mesa SET disponibilidade = ? WHERE NumeroMesa = ?";
 
         try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
-            stmt.setInt(1, novaDisponibilidade); 
+            stmt.setInt(1, novaDisponibilidade);
             stmt.setInt(2, numero);
 
             int linhasAfetadas = stmt.executeUpdate();
-            return linhasAfetadas > 0; 
-            
+            return linhasAfetadas > 0;
+
         } catch (SQLException e) {
             System.err.println("Erro ao atualizar status da mesa: " + e.getMessage());
             return false;
         }
     }
-    public boolean deletarMesa(Mesa mesa){
-    String sql = "DELETE FROM mesa WHERE NumeroMesa = ?";
-     try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
-            stmt.setInt(1, mesa.getNumeroMesa());
-            stmt.execute();
-            System.out.println("Mesa Excluida com sucesso!");
+
+    public boolean deletarMesa(Mesa mesa) {
+        if (mesa == null || mesa.getAdministrador() == null) {
+            System.err.println("Erro ao deletar mesa: Objeto mesa ou Administrador está nulo.");
+            return false;
+        }
+
+        String sqlDelete = "DELETE FROM Mesa WHERE NumeroMesa = ? AND fk_Administrador_IdAdm = ?";
+        String sqlReordenar = "UPDATE Mesa SET NumeroMesa = NumeroMesa - 1 WHERE NumeroMesa > ? AND fk_Administrador_IdAdm = ? ORDER BY NumeroMesa ASC";
+
+        try {
+            conexao.setAutoCommit(false);
+
+            try (PreparedStatement stmtDelete = conexao.prepareStatement(sqlDelete)) {
+                stmtDelete.setInt(1, mesa.getNumeroMesa());
+                stmtDelete.setInt(2, mesa.getAdministrador().getId());
+                stmtDelete.executeUpdate();
+            }
+
+            try (PreparedStatement stmtReordenar = conexao.prepareStatement(sqlReordenar)) {
+                stmtReordenar.setInt(1, mesa.getNumeroMesa());
+                stmtReordenar.setInt(2, mesa.getAdministrador().getId());
+                stmtReordenar.executeUpdate();
+            }
+
+            conexao.commit();
             return true;
-     }
-     catch(SQLException e){
-     e.printStackTrace();
-     return false;
-     }
-     }
+        } catch (SQLException e) {
+            System.err.println("Erro ao deletar mesa: " + e.getMessage());
+            try {
+                conexao.rollback();
+            } catch (SQLException ex) {
+                System.err.println("Erro ao realizar rollback: " + ex.getMessage());
+            }
+            return false;
+        } finally {
+            try {
+                conexao.setAutoCommit(true);
+            } catch (SQLException e) {
+                System.err.println("Erro ao restaurar autoCommit: " + e.getMessage());
+            }
+        }
     }
+}

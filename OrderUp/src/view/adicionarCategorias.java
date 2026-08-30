@@ -17,6 +17,7 @@ public class adicionarCategorias extends javax.swing.JFrame {
      */
     public adicionarCategorias() {
         initComponents();
+        setLocationRelativeTo(null);
     }
 
     /**

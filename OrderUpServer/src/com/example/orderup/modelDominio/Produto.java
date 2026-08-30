@@ -3,7 +3,7 @@ package com.example.orderup.modelDominio;
 import java.io.Serializable;
 
 public class Produto implements Serializable {
-       private static final long serialVersionUID = 1L;
+    private static final long serialVersionUID = 1L;
     private String Nome, Descricao;
     private int idProduto, fk_Categoria_idCategoria;
     private double Valor;

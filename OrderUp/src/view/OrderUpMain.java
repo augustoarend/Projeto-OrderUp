@@ -1,10 +1,12 @@
 package view;
 
+import com.example.orderup.modelDominio.Administrador;
 import controller.ConexaoController;
 
 public class OrderUpMain {
 
     public static ConexaoController conexaoCliente;
+    public static Administrador administradorLogado;
 
     public static void main(String[] args) {
 

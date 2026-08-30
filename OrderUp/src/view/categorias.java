@@ -17,6 +17,7 @@ public class categorias extends javax.swing.JFrame {
      */
     public categorias() {
         initComponents();
+        setLocationRelativeTo(null);
     }
 
     /**

@@ -21,6 +21,7 @@ public class cadastrarGarcom extends javax.swing.JFrame {
      */
     public cadastrarGarcom() {
         initComponents();
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -56,7 +57,7 @@ public class cadastrarGarcom extends javax.swing.JFrame {
 
         jLabel4.setText("Senha:");
 
-        btnCadastrar.setText("Cadastrar");
+        btnCadastrar.setText("CADASTRAR");
         btnCadastrar.addActionListener(this::btnCadastrarActionPerformed);
 
         btnVoltar.setText("VOLTAR");
@@ -131,31 +132,31 @@ public class cadastrarGarcom extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
-       String nome = txtNome.getText().trim();
-    String cpf = txtCpf.getText().trim();
-    char[] senhaChars = txtSenha.getPassword();
-    String senha = new String(senhaChars).trim();
+        String nome = txtNome.getText().trim();
+        String cpf = txtCpf.getText().trim();
+        char[] senhaChars = txtSenha.getPassword();
+        String senha = new String(senhaChars).trim();
 
-    if (nome.isEmpty() || cpf.isEmpty() || senha.isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Preencha todos os campos!");
-        return;
-    }
+        if (nome.isEmpty() || cpf.isEmpty() || senha.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Preencha todos os campos!");
+            return;
+        }
 
-    Garcom novoGarcom = new Garcom(cpf, senha, nome, null); // sem administrador vinculado por enquanto
+        Garcom novoGarcom = new Garcom(cpf, senha, nome, OrderUpMain.administradorLogado);
 
-    ConexaoController conexao = OrderUpMain.conexaoCliente;
-    conexao.enviarRequisicao("inserirGarcom");
-    conexao.enviarRequisicao(novoGarcom);
-    Object resposta = conexao.receberResposta();
+        ConexaoController conexao = OrderUpMain.conexaoCliente;
+        conexao.enviarRequisicao("inserirGarcom");
+        conexao.enviarRequisicao(novoGarcom);
+        Object resposta = conexao.receberResposta();
 
-    if (Boolean.TRUE.equals(resposta)) {
-        JOptionPane.showMessageDialog(this, "Garçom cadastrado com sucesso!");
-        txtNome.setText("");
-        txtCpf.setText("");
-        txtSenha.setText("");
-    } else {
-        JOptionPane.showMessageDialog(this, "Erro ao cadastrar garçom.");
-    }
+        if (Boolean.TRUE.equals(resposta)) {
+            JOptionPane.showMessageDialog(this, "Garçom cadastrado com sucesso!");
+            txtNome.setText("");
+            txtCpf.setText("");
+            txtSenha.setText("");
+        } else {
+            JOptionPane.showMessageDialog(this, "Erro ao cadastrar garçom.");
+        }
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed

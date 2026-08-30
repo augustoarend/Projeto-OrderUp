@@ -4,12 +4,16 @@
  */
 package view;
 
+import com.example.orderup.modelDominio.Administrador;
+import controller.ConexaoController;
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author aluno
  */
 public class loginAdmin extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(loginAdmin.class.getName());
 
     /**
@@ -17,6 +21,7 @@ public class loginAdmin extends javax.swing.JFrame {
      */
     public loginAdmin() {
         initComponents();
+        setLocationRelativeTo(null);
     }
 
     /**
@@ -36,6 +41,7 @@ public class loginAdmin extends javax.swing.JFrame {
         inputEmail = new javax.swing.JTextField();
         inputSenha = new javax.swing.JPasswordField();
         btnLogar = new javax.swing.JButton();
+        lblCriarConta = new javax.swing.JLabel();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -55,6 +61,13 @@ public class loginAdmin extends javax.swing.JFrame {
         btnLogar.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         btnLogar.setText("LOGAR");
         btnLogar.addActionListener(this::btnLogarActionPerformed);
+
+        lblCriarConta.setText("Crie uma conta aqui!");
+        lblCriarConta.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                lblCriarContaMouseClicked(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -78,7 +91,10 @@ public class loginAdmin extends javax.swing.JFrame {
                         .addGap(270, 270, 270))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
                         .addComponent(btnLogar, javax.swing.GroupLayout.PREFERRED_SIZE, 153, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(303, 303, 303))))
+                        .addGap(303, 303, 303))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                        .addComponent(lblCriarConta)
+                        .addGap(322, 322, 322))))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -95,7 +111,9 @@ public class loginAdmin extends javax.swing.JFrame {
                     .addComponent(jLabel3))
                 .addGap(41, 41, 41)
                 .addComponent(btnLogar, javax.swing.GroupLayout.PREFERRED_SIZE, 46, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(146, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(lblCriarConta)
+                .addContainerGap(118, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -121,10 +139,38 @@ public class loginAdmin extends javax.swing.JFrame {
     }//GEN-LAST:event_inputSenhaActionPerformed
 
     private void btnLogarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLogarActionPerformed
-        telaPrincipal tela = new telaPrincipal();
-        tela.setVisible(true);
-        this.dispose();
+        String email = inputEmail.getText().trim();
+        String senha = new String(inputSenha.getPassword()).trim();
+
+        if (email.isEmpty() || senha.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Preencha o email e a senha!");
+            return;
+        }
+
+        Administrador admin = new Administrador(email, senha, 0);
+
+        ConexaoController conexao = OrderUpMain.conexaoCliente;
+        conexao.enviarRequisicao("loginAdmin");
+        conexao.enviarRequisicao(admin);
+
+        Object resposta = conexao.receberResposta();
+
+        if (resposta instanceof Administrador) {
+            OrderUpMain.administradorLogado = (Administrador) resposta;
+            JOptionPane.showMessageDialog(this, "Bem-Vindo!");
+
+            telaPrincipal tela = new telaPrincipal();
+            tela.setVisible(true);
+            this.dispose();
+        } else {
+            JOptionPane.showMessageDialog(this, "Email ou senha incorretos!");
+        }
     }//GEN-LAST:event_btnLogarActionPerformed
+
+    private void lblCriarContaMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_lblCriarContaMouseClicked
+        this.dispose();
+        new cadastrarAdmin().setVisible(true);
+    }//GEN-LAST:event_lblCriarContaMouseClicked
 
     /**
      * @param args the command line arguments
@@ -160,5 +206,6 @@ public class loginAdmin extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JPanel jPanel1;
+    private javax.swing.JLabel lblCriarConta;
     // End of variables declaration//GEN-END:variables
 }

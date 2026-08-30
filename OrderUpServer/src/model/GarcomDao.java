@@ -18,11 +18,6 @@ public class GarcomDao {
     }
 
     public boolean login(String cpf, String senha) {
-//        String senhaHash = gerarHash(senha);
-//        System.out.println("--- DEBUG LOGIN ---");
-//        System.out.println("CPF recebido: [" + cpf + "]");
-//        System.out.println("Senha pura recebida: [" + senha + "]");
-//        System.out.println("Hash gerado: [" + senhaHash + "]");
 
         String sql = "SELECT * FROM Garcom WHERE cpf = ? AND senha = ?";
 
@@ -81,25 +76,21 @@ public class GarcomDao {
         return null;
     }
 
-    public List<Garcom> listarGarcons() {
-        String sql = "SELECT * FROM Garcom ORDER BY nome ASC";
+    public List<Garcom> listarGarcons(int idAdmin) {
+        String sql = "SELECT * FROM Garcom WHERE fk_Administrador_IdAdm = ? ORDER BY nome ASC";
         List<Garcom> listaGarcons = new ArrayList<>();
 
-        try (PreparedStatement stmt = conexao.prepareStatement(sql); ResultSet rs = stmt.executeQuery()) {
+        try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+            stmt.setInt(1, idAdmin);
 
-            while (rs.next()) {
-                String cpf = rs.getString("cpf");
-                String senha = rs.getString("senha");
-                String nome = rs.getString("nome");
-                int idAdm = rs.getInt("fk_Administrador_IdAdm");
-
-                Administrador admin = new Administrador();
-                admin.setIdAdm(idAdm);
-
-                Garcom garcom = new Garcom(cpf, senha, nome, admin);
-                listaGarcons.add(garcom);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    String cpf = rs.getString("cpf");
+                    String nome = rs.getString("nome");
+                    Garcom garcom = new Garcom(cpf, "", nome, null);
+                    listaGarcons.add(garcom);
+                }
             }
-
         } catch (SQLException e) {
             System.err.println("Erro ao listar garçons: " + e.getMessage());
         }
@@ -121,22 +112,6 @@ public class GarcomDao {
             return false;
         }
     }
-    public boolean atualizarGarcom(Garcom garcom) {
-    String sql = "UPDATE Garcom SET nome = ?, senha = ? WHERE cpf = ?";
-
-    try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
-        stmt.setString(1, garcom.getNome());
-        stmt.setString(2, gerarHash(garcom.getSenha()));
-        stmt.setString(3, garcom.getCpf());
-
-        int linhasAfetadas = stmt.executeUpdate();
-        return linhasAfetadas > 0;
-
-    } catch (SQLException e) {
-        System.err.println("Erro ao atualizar garçom: " + e.getMessage());
-        return false;
-    }
-}
 
     private String gerarHash(String senha) {
         try {
@@ -150,5 +125,46 @@ public class GarcomDao {
         } catch (java.security.NoSuchAlgorithmException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public boolean atualizarGarcom(Garcom garcom) {
+        String sql = "UPDATE Garcom SET nome = ?, senha = ? WHERE cpf = ?";
+        boolean alterarSenha = garcom.getSenha() != null && !garcom.getSenha().trim().isEmpty(); // verifica se foi digitado alguma senha no campo
+
+        if (alterarSenha) { // muda o comando sql se a senha nao for digitada
+            sql = "UPDATE Garcom SET nome = ?, senha = ? WHERE cpf = ?";
+        } else {
+            sql = "UPDATE Garcom SET nome = ? WHERE cpf = ?";
+        }
+
+        try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+            stmt.setString(1, garcom.getNome());
+            if (alterarSenha) {//caso a senha tenha sido digitada, o sql será diferente, alterando ou nao o campo da senha
+                stmt.setString(2, gerarHash(garcom.getSenha()));
+                stmt.setString(3, garcom.getCpf());
+            } else {
+                stmt.setString(2, garcom.getCpf());
+            }
+            int linhasAfetadas = stmt.executeUpdate();
+            return linhasAfetadas > 0;
+        } catch (SQLException e) {
+            System.err.println("Erro ao atualizar garçom: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public int buscarIdAdminPorCpf(String cpf) {
+        String sql = "SELECT fk_Administrador_IdAdm FROM Garcom WHERE cpf = ?";
+        try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+            stmt.setString(1, cpf);
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    return rs.getInt("fk_Administrador_IdAdm");
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Erro ao buscar idAdmin do garçom: " + e.getMessage());
+        }
+        return -1;
     }
 }

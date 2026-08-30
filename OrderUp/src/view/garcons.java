@@ -23,16 +23,19 @@ public class garcons extends javax.swing.JFrame {
      */
     public garcons() {
         initComponents();
+        setLocationRelativeTo(null);
         carregarGarcons();
     }
+
     @SuppressWarnings("unchecked")
     private void carregarGarcons() {
         ConexaoController conexao = OrderUpMain.conexaoCliente;
         conexao.enviarRequisicao("listarGarcons");
+        conexao.enviarRequisicao(OrderUpMain.administradorLogado.getId());
         Object resposta = conexao.receberResposta();
 
         DefaultTableModel modelo = new DefaultTableModel(
-            new Object[]{"Nome", "CPF"}, 0
+                new Object[]{"Nome", "CPF"}, 0
         );
 
         if (resposta instanceof List) {
@@ -140,18 +143,33 @@ public class garcons extends javax.swing.JFrame {
     }//GEN-LAST:event_btnAdicionarActionPerformed
 
     private void btnAtualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAtualizarActionPerformed
-        // TODO add your handling code here:
+        int linha = tabelaGarcons.getSelectedRow();
+        if (linha == -1) {
+            JOptionPane.showMessageDialog(this, "Selecione um garçom primeito!");
+            return;
+        }
+        String nome = (String) tabelaGarcons.getValueAt(linha, 0); // nome
+        String cpf = (String) tabelaGarcons.getValueAt(linha, 1); // cpf
+        
+        atualizarGarcom tela = new atualizarGarcom(cpf, nome);
+        tela.setVisible(true);
+        
+        this.dispose();
     }//GEN-LAST:event_btnAtualizarActionPerformed
 
     private void btnExcluirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExcluirActionPerformed
-         String cpf = getCpfSelecionado();
-        if (cpf == null) return;
+        String cpf = getCpfSelecionado();
+        if (cpf == null) {
+            return;
+        }
 
         int confirmacao = JOptionPane.showConfirmDialog(this,
-            "Tem certeza que deseja excluir esse garçom?", "Confirmar exclusão",
-            JOptionPane.YES_NO_OPTION);
+                "Tem certeza que deseja excluir esse garçom?", "Confirmar exclusão",
+                JOptionPane.YES_NO_OPTION);
 
-        if (confirmacao != JOptionPane.YES_OPTION) return;
+        if (confirmacao != JOptionPane.YES_OPTION) {
+            return;
+        }
 
         ConexaoController conexao = OrderUpMain.conexaoCliente;
         conexao.enviarRequisicao("excluirGarcom");

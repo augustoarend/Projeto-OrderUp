@@ -1,8 +1,10 @@
 package controller;
 
+import java.io.EOFException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+import java.net.SocketException;
 import java.sql.Connection;
 import java.util.List;
 import factory.Conexao;
@@ -33,6 +35,7 @@ public class TratarCliente extends Thread {
     public void run() {
         try {
             out = new ObjectOutputStream(socket.getOutputStream());
+            out.flush();
             in = new ObjectInputStream(socket.getInputStream());
 
             Connection conexao = Conexao.getConexao();
@@ -44,8 +47,17 @@ public class TratarCliente extends Thread {
                     case "loginAdmin": {
                         Administrador admin = (Administrador) in.readObject();
                         AdministradorDao adminDao = new AdministradorDao(conexao);
-                        boolean logou = adminDao.login(admin.getEmail(), admin.getSenha());
-                        out.writeObject(logou);
+                        Administrador adminLogado = adminDao.login(admin.getEmail(), admin.getSenha());
+                        out.writeObject(adminLogado);
+                        out.flush();
+                        break;
+                    }
+                    case "cadastrarAdmin": {
+                        Administrador admin = (Administrador) in.readObject();
+                        AdministradorDao adminDao = new AdministradorDao(conexao);
+                        boolean sucesso = adminDao.inserirAdministrador(admin);
+                        out.writeObject(sucesso);
+                        out.flush();
                         break;
                     }
                     case "loginGarcom": {
@@ -53,80 +65,15 @@ public class TratarCliente extends Thread {
                         GarcomDao garcomDao = new GarcomDao(conexao);
                         boolean logou = garcomDao.login(garcom.getCpf(), garcom.getSenha());
                         out.writeObject(logou);
-                        break;
-                    }
-                    case "listarMesas": {
-                        System.out.println("Recebi comando: listarMesas");
-
-                        MesaDao mesaDao = new MesaDao(conexao);
-
-                        List<Mesa> listaMesas = mesaDao.listarMesas();
-
-                        System.out.println("Mesas encontradas: " + listaMesas.size());
-
-                        out.writeObject(listaMesas);
                         out.flush();
-
-                        break;
-                    }
-                    case "inserirMesa": {
-                        Mesa mesa = (Mesa) in.readObject();
-                        MesaDao mesaDao = new MesaDao(conexao);
-                        boolean sucesso = mesaDao.inserirMesa(mesa);
-                        out.writeObject(sucesso);
-                        break;
-                    }
-                    case "atualizarMesa": {
-                        Mesa mesa = (Mesa) in.readObject();
-                        MesaDao mesaDao = new MesaDao(conexao);
-                        boolean sucesso = mesaDao.atualizarDisponibilidade(mesa.getNumeroMesa(), mesa.getDisponibilidade());
-                        out.writeObject(sucesso);
-                        break;
-                    }
-                    case "excluirMesa": {
-                        Mesa mesa = (Mesa) in.readObject();
-                        MesaDao mesaDao = new MesaDao(conexao);
-                        boolean sucesso = mesaDao.deletarMesa(mesa);
-                        out.writeObject(sucesso);
-                        break;
-                    }
-                    case "listarProdutos": {
-                        ProdutoDao produtoDao = new ProdutoDao(conexao);
-                        List<Produto> listaProdutos = produtoDao.listarProdutos();
-                        out.writeObject(listaProdutos);
-                        break;
-                    }
-                    case "inserirProduto": {
-                        Produto produto = (Produto) in.readObject();
-                        ProdutoDao produtoDao = new ProdutoDao(conexao);
-                        boolean sucesso = produtoDao.inserirProduto(produto);
-                        out.writeObject(sucesso);
-                        break;
-                    }
-                    case "listarCategorias": {
-                        CategoriaDao categoriaDao = new CategoriaDao(conexao);
-                        List<Categoria> listaCategorias = categoriaDao.listarCategorias();
-                        out.writeObject(listaCategorias);
-                        break;
-                    }
-                    case "inserirPedido": {
-                        Pedido pedido = (Pedido) in.readObject();
-                        PedidoDao pedidoDao = new PedidoDao(conexao);
-                        boolean sucesso = pedidoDao.inserirPedido(pedido);
-                        out.writeObject(sucesso);
-                        break;
-                    }
-                    case "buscarNomePorCpf": {
-                        String cpf = (String) in.readObject();
-                        GarcomDao garcomDao = new GarcomDao(conexao);
-                        String nome = garcomDao.buscarNomePorCpf(cpf);
-                        out.writeObject(nome);
                         break;
                     }
                     case "listarGarcons": {
+                        int idAdmin = (int) in.readObject();
                         GarcomDao garcomDao = new GarcomDao(conexao);
-                        List<Garcom> listaGarcons = garcomDao.listarGarcons();
+                        List<Garcom> listaGarcons = garcomDao.listarGarcons(idAdmin);
                         out.writeObject(listaGarcons);
+                        out.flush();
                         break;
                     }
                     case "inserirGarcom": {
@@ -134,6 +81,7 @@ public class TratarCliente extends Thread {
                         GarcomDao garcomDao = new GarcomDao(conexao);
                         boolean sucesso = garcomDao.inserirGarcom(garcom);
                         out.writeObject(sucesso);
+                        out.flush();
                         break;
                     }
                     case "atualizarGarcom": {
@@ -141,6 +89,7 @@ public class TratarCliente extends Thread {
                         GarcomDao garcomDao = new GarcomDao(conexao);
                         boolean sucesso = garcomDao.atualizarGarcom(garcom);
                         out.writeObject(sucesso);
+                        out.flush();
                         break;
                     }
                     case "excluirGarcom": {
@@ -148,16 +97,99 @@ public class TratarCliente extends Thread {
                         GarcomDao garcomDao = new GarcomDao(conexao);
                         boolean sucesso = garcomDao.excluirGarcom(cpf);
                         out.writeObject(sucesso);
+                        out.flush();
+                        break;
+                    }
+                    case "listarMesas": {
+                        int idAdmin = (int) in.readObject();
+                        MesaDao mesaDao = new MesaDao(conexao);
+                        List<Mesa> listaMesas = mesaDao.listarMesas(idAdmin);
+                        out.writeObject(listaMesas);
+                        out.flush();
+                        break;
+                    }
+                    case "inserirMesa": {
+                        Mesa mesa = (Mesa) in.readObject();
+                        MesaDao mesaDao = new MesaDao(conexao);
+                        boolean sucesso = mesaDao.inserirMesa(mesa);
+                        out.writeObject(sucesso);
+                        out.flush();
+                        break;
+                    }
+                    case "atualizarMesa": {
+                        Mesa mesa = (Mesa) in.readObject();
+                        MesaDao mesaDao = new MesaDao(conexao);
+                        boolean sucesso = mesaDao.atualizarDisponibilidade(mesa.getNumeroMesa(), mesa.getDisponibilidade());
+                        out.writeObject(sucesso);
+                        out.flush();
+                        break;
+                    }
+                    case "excluirMesa": {
+                        Mesa mesa = (Mesa) in.readObject();
+                        MesaDao mesaDao = new MesaDao(conexao);
+                        boolean sucesso = mesaDao.deletarMesa(mesa);
+                        out.writeObject(sucesso);
+                        out.flush();
+                        break;
+                    }
+                    case "listarProdutos": {
+                        ProdutoDao produtoDao = new ProdutoDao(conexao);
+                        List<Produto> listaProdutos = produtoDao.listarProdutos();
+                        out.writeObject(listaProdutos);
+                        out.flush();
+                        break;
+                    }
+                    case "inserirProduto": {
+                        Produto produto = (Produto) in.readObject();
+                        ProdutoDao produtoDao = new ProdutoDao(conexao);
+                        boolean sucesso = produtoDao.inserirProduto(produto);
+                        out.writeObject(sucesso);
+                        out.flush();
+                        break;
+                    }
+                    case "listarCategorias": {
+                        CategoriaDao categoriaDao = new CategoriaDao(conexao);
+                        List<Categoria> listaCategorias = categoriaDao.listarCategorias();
+                        out.writeObject(listaCategorias);
+                        out.flush();
+                        break;
+                    }
+                    case "inserirPedido": {
+                        Pedido pedido = (Pedido) in.readObject();
+                        PedidoDao pedidoDao = new PedidoDao(conexao);
+                        boolean sucesso = pedidoDao.inserirPedido(pedido);
+                        out.writeObject(sucesso);
+                        out.flush();
+                        break;
+                    }
+                    case "buscarNomePorCpf": {
+                        String cpf = (String) in.readObject();
+                        GarcomDao garcomDao = new GarcomDao(conexao);
+                        String nome = garcomDao.buscarNomePorCpf(cpf);
+                        out.writeObject(nome);
+                        out.flush();
+                        break;
+                    }
+                    case "buscarIdAdminPorCpf": {
+                        String cpf = (String) in.readObject();
+                        GarcomDao garcomDao = new GarcomDao(conexao);
+                        int idAdmin = garcomDao.buscarIdAdminPorCpf(cpf);
+                        out.writeObject(idAdmin);
+                        out.flush();
                         break;
                     }
                     default: {
                         out.writeObject("Comando não reconhecido");
+                        out.flush();
                         break;
                     }
                 }
             }
+        } catch (EOFException | SocketException e) {
+            System.out.println("Cliente desconectado: " + socket.getInetAddress().getHostAddress());
         } catch (Exception e) {
-            System.err.println(e.getMessage());
+            System.err.println("Erro inesperado ao tratar cliente:");
+            e.printStackTrace();
         } finally {
             try {
                 if (in != null) {
@@ -166,7 +198,7 @@ public class TratarCliente extends Thread {
                 if (out != null) {
                     out.close();
                 }
-                if (socket != null) {
+                if (socket != null && !socket.isClosed()) {
                     socket.close();
                 }
             } catch (Exception e) {
@@ -174,5 +206,4 @@ public class TratarCliente extends Thread {
             }
         }
     }
-
 }

@@ -14,90 +14,97 @@ import com.example.orderup.modelDominio.Mesa;
  * @author aluno
  */
 public class mesas extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(mesas.class.getName());
-private ConexaoController conexao;
-private Mesa mesaSelecionada;
+    private ConexaoController conexao;
+    private Mesa mesaSelecionada;
+
     /**
      * Creates new form mesas
      */
     public mesas() {
         initComponents();
-         conexao = ConexaoController.getInstance();
+        setLocationRelativeTo(null);
+        conexao = ConexaoController.getInstance();
 
         carregarMesas();
 
     }
-private void carregarMesas() {
- if (!conexao.isConectado()) {
-        JOptionPane.showMessageDialog(
-                this,
-                "Não existe conexão com o servidor."
-        );
-        return;
-    }
-    painelMesas.removeAll();
 
-    painelMesas.setLayout(
-        new java.awt.FlowLayout(
-            java.awt.FlowLayout.LEFT,
-            20,
-            20
-        )
-    );
-
-    // Pede as mesas para o servidor
-    conexao.enviarRequisicao("listarMesas");
-
-    // Recebe a lista enviada pelo servidor
-    Object resposta = conexao.receberResposta();
-
-    if (resposta instanceof List) {
-
-        List<Mesa> listaMesas = (List<Mesa>) resposta;
-
-        for (Mesa mesa : listaMesas) {
-
-            String status;
-
-            if (mesa.getDisponibilidade() == 1) {
-                status = "LIVRE";
-            } else {
-                status = "OCUPADA";
-            }
-
-            javax.swing.JButton botaoMesa =
-                    new javax.swing.JButton(
-                        "<html><center>" +
-                        "MESA " + mesa.getNumeroMesa() +
-                        "<br>" +
-                        status +
-                        "</center></html>"
-                    );
-
-            botaoMesa.setPreferredSize(
-                    new java.awt.Dimension(130, 80)
-            );
-
-            // Quando clicar na mesa
-            botaoMesa.addActionListener(e -> {
-
-                mesaSelecionada = mesa;
-
-                JOptionPane.showMessageDialog(
+    @SuppressWarnings("unchecked")
+    private void carregarMesas() {
+        if (!conexao.isConectado()) {
+            JOptionPane.showMessageDialog(
                     this,
-                    "Mesa " + mesa.getNumeroMesa() +
-                    "\nStatus: " + status
-                );
-            });
-
-            painelMesas.add(botaoMesa);
+                    "Não existe conexão com o servidor."
+            );
+            return;
         }
+        painelMesas.removeAll();
+
+        painelMesas.setLayout(
+                new java.awt.GridLayout(
+                        0, // 0 linhas = quantas forem necessárias, calculado automaticamente
+                        4, // 4 colunas fixas
+                        20, // espaçamento horizontal
+                        20 // espaçamento vertical
+                )
+        );
+
+        // Pede as mesas para o servidor
+        conexao.enviarRequisicao("listarMesas");
+        conexao.enviarRequisicao(OrderUpMain.administradorLogado.getId());
+
+        // Recebe a lista enviada pelo servidor
+        Object resposta = conexao.receberResposta();
+
+        if (resposta instanceof List) {
+
+            List<Mesa> listaMesas = (List<Mesa>) resposta;
+
+            for (Mesa mesa : listaMesas) {
+
+                String status;
+
+                if (mesa.getDisponibilidade() == 1) {
+                    status = "LIVRE";
+                } else {
+                    status = "OCUPADA";
+                }
+
+                javax.swing.JButton botaoMesa
+                        = new javax.swing.JButton(
+                                "<html><center>"
+                                + "MESA " + mesa.getNumeroMesa()
+                                + "<br>"
+                                + status
+                                + "</center></html>"
+                        );
+
+                botaoMesa.setPreferredSize(
+                        new java.awt.Dimension(130, 80)
+                );
+
+                // Quando clicar na mesa
+                botaoMesa.addActionListener(e -> {
+
+                    mesaSelecionada = mesa;
+
+                    JOptionPane.showMessageDialog(
+                            this,
+                            "Mesa " + mesa.getNumeroMesa()
+                            + "\nStatus: " + status
+                    );
+                });
+
+                painelMesas.add(botaoMesa);
+            }
+        }
+
+        painelMesas.revalidate();
+        painelMesas.repaint();
     }
 
-    painelMesas.revalidate();
-    painelMesas.repaint();
-}
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -107,10 +114,12 @@ private void carregarMesas() {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        jScrollPane1 = new javax.swing.JScrollPane();
         painelMesas = new javax.swing.JPanel();
         jButton13 = new javax.swing.JButton();
         jButton14 = new javax.swing.JButton();
         jButton15 = new javax.swing.JButton();
+        btnVoltar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -118,12 +127,14 @@ private void carregarMesas() {
         painelMesas.setLayout(painelMesasLayout);
         painelMesasLayout.setHorizontalGroup(
             painelMesasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 593, Short.MAX_VALUE)
+            .addGap(0, 658, Short.MAX_VALUE)
         );
         painelMesasLayout.setVerticalGroup(
             painelMesasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
+            .addGap(0, 246, Short.MAX_VALUE)
         );
+
+        jScrollPane1.setViewportView(painelMesas);
 
         jButton13.setText("ADICIONAR MESA");
         jButton13.addActionListener(this::jButton13ActionPerformed);
@@ -134,36 +145,39 @@ private void carregarMesas() {
         jButton15.setText("EXCLUIR MESA");
         jButton15.addActionListener(this::jButton15ActionPerformed);
 
+        btnVoltar.setText("VOLTAR");
+        btnVoltar.addActionListener(this::btnVoltarActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addComponent(painelMesas, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(72, 72, 72)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jButton15, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(107, 107, 107)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jButton14, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton13, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
-                .addContainerGap(15, Short.MAX_VALUE))
+                    .addComponent(jButton13)
+                    .addComponent(jButton14)
+                    .addComponent(jButton15, javax.swing.GroupLayout.PREFERRED_SIZE, 126, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnVoltar))
+                .addGap(30, 30, 30)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 660, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap(96, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addGap(0, 19, Short.MAX_VALUE)
-                .addComponent(jButton13)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jButton14)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jButton15)
-                .addGap(310, 310, 310))
             .addGroup(layout.createSequentialGroup()
-                .addComponent(painelMesas, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addContainerGap())
+                .addGap(46, 46, 46)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(btnVoltar)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jButton13)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jButton14)
+                        .addGap(18, 18, 18)
+                        .addComponent(jButton15))
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 248, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(116, Short.MAX_VALUE))
         );
 
         pack();
@@ -171,198 +185,201 @@ private void carregarMesas() {
 
     private void jButton13ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton13ActionPerformed
 
+        // Pedir ao servidor a lista atual de mesas
+        conexao.enviarRequisicao("listarMesas");
+        conexao.enviarRequisicao(OrderUpMain.administradorLogado.getId());
 
-    // Pedir ao servidor a lista atual de mesas
-    conexao.enviarRequisicao("listarMesas");
+        Object resposta = conexao.receberResposta();
 
-Object resposta = conexao.receberResposta();
+        System.out.println("Resposta recebida do servidor: " + resposta);
+        System.out.println("Tipo da resposta: "
+                + (resposta != null ? resposta.getClass().getName() : "NULL"));
 
-System.out.println("Resposta recebida do servidor: " + resposta);
-System.out.println("Tipo da resposta: " +
-        (resposta != null ? resposta.getClass().getName() : "NULL"));
+        if (!(resposta instanceof List)) {
 
-if (!(resposta instanceof List)) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Não foi possível carregar as mesas.\n"
+                    + "Resposta recebida: " + resposta
+            );
 
-    JOptionPane.showMessageDialog(
-            this,
-            "Não foi possível carregar as mesas.\n"
-            + "Resposta recebida: " + resposta
-    );
-
-    return;
-}
-
-    List<Mesa> mesasExistentes = (List<Mesa>) resposta;
-
-    // Descobrir o próximo número
-    int proximoNumero = 1;
-
-    for (Mesa mesa : mesasExistentes) {
-
-        if (mesa.getNumeroMesa() >= proximoNumero) {
-            proximoNumero = mesa.getNumeroMesa() + 1;
+            return;
         }
-    }
 
-    // Criar nova mesa
-    Mesa novaMesa = new Mesa(proximoNumero, 1);
+        List<Mesa> mesasExistentes = (List<Mesa>) resposta;
 
-    // Mandar para o servidor
-    conexao.enviarRequisicao("inserirMesa");
-    conexao.enviarRequisicao(novaMesa);
+        // Descobrir o próximo número
+        int proximoNumero = 1;
 
-    // Receber resposta do servidor
-    Object respostaInsercao = conexao.receberResposta();
+        for (Mesa mesa : mesasExistentes) {
 
-    if (respostaInsercao instanceof Boolean
-            && (Boolean) respostaInsercao) {
+            if (mesa.getNumeroMesa() >= proximoNumero) {
+                proximoNumero = mesa.getNumeroMesa() + 1;
+            }
+        }
 
-        JOptionPane.showMessageDialog(
-                this,
-                "Mesa " + proximoNumero + " adicionada!"
-        );
+        // Criar nova mesa
+        Mesa novaMesa = new Mesa(proximoNumero, 1, OrderUpMain.administradorLogado);
 
-        // Atualizar a tela
-        carregarMesas();
+        // Mandar para o servidor
+        conexao.enviarRequisicao("inserirMesa");
+        conexao.enviarRequisicao(novaMesa);
 
-    } else {
+        // Receber resposta do servidor
+        Object respostaInsercao = conexao.receberResposta();
 
-        JOptionPane.showMessageDialog(
-                this,
-                "Erro ao adicionar mesa."
-        );
-    }
+        if (respostaInsercao instanceof Boolean
+                && (Boolean) respostaInsercao) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Mesa " + proximoNumero + " adicionada!"
+            );
+
+            // Atualizar a tela
+            carregarMesas();
+
+        } else {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Erro ao adicionar mesa."
+            );
+        }
 
     }//GEN-LAST:event_jButton13ActionPerformed
 
     private void jButton14ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton14ActionPerformed
-           // Verifica se alguma mesa foi selecionada
-    if (mesaSelecionada == null) {
-        JOptionPane.showMessageDialog(
+        // Verifica se alguma mesa foi selecionada
+        if (mesaSelecionada == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Selecione uma mesa primeiro."
+            );
+            return;
+        }
+
+        // Opções de disponibilidade
+        String[] opcoes = {
+            "LIVRE",
+            "OCUPADA"
+
+        };
+
+        int escolha = JOptionPane.showOptionDialog(
                 this,
-                "Selecione uma mesa primeiro."
-        );
-        return;
-    }
-
-    // Opções de disponibilidade
-    String[] opcoes = {
-        "LIVRE",
-        "OCUPADA"
-      
-    };
-
-    int escolha = JOptionPane.showOptionDialog(
-            this,
-            "Escolha a disponibilidade da Mesa "
-                    + mesaSelecionada.getNumeroMesa() + ":",
-            "Atualizar Mesa",
-            JOptionPane.DEFAULT_OPTION,
-            JOptionPane.QUESTION_MESSAGE,
-            null,
-            opcoes,
-            opcoes[0]
-    );
-
-    // Usuário fechou a janela
-    if (escolha == JOptionPane.CLOSED_OPTION) {
-        return;
-    }
-
-    int novaDisponibilidade;
-
-    if (escolha == 0) {
-        novaDisponibilidade = 1; // LIVRE
-    } else {
-        novaDisponibilidade = 0; // OCUPADA
-    }
-
-    // Atualiza o objeto local
-    mesaSelecionada.setDisponibilidade(novaDisponibilidade);
-
-    // Envia comando para o servidor
-    conexao.enviarRequisicao("atualizarMesa");
-    conexao.enviarRequisicao(mesaSelecionada);
-
-    // Recebe resposta
-    Object resposta = conexao.receberResposta();
-
-    if (resposta instanceof Boolean
-            && (Boolean) resposta) {
-
-        JOptionPane.showMessageDialog(
-                this,
-                "Mesa "
-                + mesaSelecionada.getNumeroMesa()
-                + " atualizada com sucesso!"
+                "Escolha a disponibilidade da Mesa "
+                + mesaSelecionada.getNumeroMesa() + ":",
+                "Atualizar Mesa",
+                JOptionPane.DEFAULT_OPTION,
+                JOptionPane.QUESTION_MESSAGE,
+                null,
+                opcoes,
+                opcoes[0]
         );
 
-        // Atualiza a lista visual
-        mesaSelecionada = null;
-        carregarMesas();
+        // Usuário fechou a janela
+        if (escolha == JOptionPane.CLOSED_OPTION) {
+            return;
+        }
 
-    } else {
+        int novaDisponibilidade;
 
-        JOptionPane.showMessageDialog(
-                this,
-                "Erro ao atualizar a mesa."
-        );
-    }
+        if (escolha == 0) {
+            novaDisponibilidade = 1; // LIVRE
+        } else {
+            novaDisponibilidade = 0; // OCUPADA
+        }
+
+        // Atualiza o objeto local
+        mesaSelecionada.setDisponibilidade(novaDisponibilidade);
+
+        // Envia comando para o servidor
+        conexao.enviarRequisicao("atualizarMesa");
+        conexao.enviarRequisicao(mesaSelecionada);
+
+        // Recebe resposta
+        Object resposta = conexao.receberResposta();
+
+        if (resposta instanceof Boolean
+                && (Boolean) resposta) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Mesa "
+                    + mesaSelecionada.getNumeroMesa()
+                    + " atualizada com sucesso!"
+            );
+
+            // Atualiza a lista visual
+            mesaSelecionada = null;
+            carregarMesas();
+
+        } else {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Erro ao atualizar a mesa."
+            );
+        }
     }//GEN-LAST:event_jButton14ActionPerformed
 
     private void jButton15ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton15ActionPerformed
-        // Verifica se alguma mesa foi selecionada
-    if (mesaSelecionada == null) {
-        JOptionPane.showMessageDialog(
+        // verifica se alguma mesa foi selecionada
+        if (mesaSelecionada == null) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Selecione uma mesa primeiro."
+            );
+            return;
+        }
+
+        // confirma a exclusao
+        int confirmacao = JOptionPane.showConfirmDialog(
                 this,
-                "Selecione uma mesa primeiro."
-        );
-        return;
-    }
-
-    // Confirma a exclusão
-    int confirmacao = JOptionPane.showConfirmDialog(
-            this,
-            "Deseja realmente excluir a Mesa "
-                    + mesaSelecionada.getNumeroMesa() + "?",
-            "Excluir Mesa",
-            JOptionPane.YES_NO_OPTION,
-            JOptionPane.WARNING_MESSAGE
-    );
-
-    if (confirmacao != JOptionPane.YES_OPTION) {
-        return;
-    }
-
-    // Envia comando para o servidor
-    conexao.enviarRequisicao("excluirMesa");
-    conexao.enviarRequisicao(mesaSelecionada);
-
-    // Recebe resposta
-    Object resposta = conexao.receberResposta();
-
-    if (resposta instanceof Boolean
-            && (Boolean) resposta) {
-
-        JOptionPane.showMessageDialog(
-                this,
-                "Mesa excluída com sucesso!"
+                "Deseja realmente excluir a Mesa "
+                + mesaSelecionada.getNumeroMesa() + "?",
+                "Excluir Mesa",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
         );
 
-        // Limpa a seleção
-        mesaSelecionada = null;
+        if (confirmacao != JOptionPane.YES_OPTION) {
+            return;
+        }
 
-        // Atualiza a tela
-        carregarMesas();
+        conexao.enviarRequisicao("excluirMesa");
+        conexao.enviarRequisicao(mesaSelecionada);
 
-    } else {
+        Object resposta = conexao.receberResposta();
 
-        JOptionPane.showMessageDialog(
-                this,
-                "Erro ao excluir a mesa."
-        );
-    }
+        if (resposta instanceof Boolean
+                && (Boolean) resposta) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Mesa excluída com sucesso!"
+            );
+
+            // limpa a seleção
+            mesaSelecionada = null;
+
+            // atualiza a tela
+            carregarMesas();
+
+        } else {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Erro ao excluir a mesa."
+            );
+        }
     }//GEN-LAST:event_jButton15ActionPerformed
+
+    private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed
+        this.dispose();
+        new telaPrincipal().setVisible(true);
+    }//GEN-LAST:event_btnVoltarActionPerformed
 
     /**
      * @param args the command line arguments
@@ -390,9 +407,11 @@ if (!(resposta instanceof List)) {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnVoltar;
     private javax.swing.JButton jButton13;
     private javax.swing.JButton jButton14;
     private javax.swing.JButton jButton15;
+    private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JPanel painelMesas;
     // End of variables declaration//GEN-END:variables
 }

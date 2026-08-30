@@ -17,6 +17,7 @@ public class adicionarProduto extends javax.swing.JFrame {
      */
     public adicionarProduto() {
         initComponents();
+        setLocationRelativeTo(null);
     }
 
     /**
