@@ -46,20 +46,33 @@ public class cadastrarGarcom extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
+        jPanel1.setBackground(new java.awt.Color(116, 39, 19));
         jPanel1.setPreferredSize(new java.awt.Dimension(800, 466));
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(241, 228, 220));
         jLabel1.setText("Cadastrar garçom");
 
+        jLabel2.setForeground(new java.awt.Color(241, 228, 220));
         jLabel2.setText("Nome:");
 
+        jLabel3.setForeground(new java.awt.Color(241, 228, 220));
         jLabel3.setText("CPF:");
 
+        jLabel4.setForeground(new java.awt.Color(241, 228, 220));
         jLabel4.setText("Senha:");
 
+        txtNome.setBackground(new java.awt.Color(241, 228, 220));
+
+        txtCpf.setBackground(new java.awt.Color(241, 228, 220));
+
+        txtSenha.setBackground(new java.awt.Color(241, 228, 220));
+
+        btnCadastrar.setBackground(new java.awt.Color(241, 228, 220));
         btnCadastrar.setText("CADASTRAR");
         btnCadastrar.addActionListener(this::btnCadastrarActionPerformed);
 
+        btnVoltar.setBackground(new java.awt.Color(241, 228, 220));
         btnVoltar.setText("VOLTAR");
         btnVoltar.addActionListener(this::btnVoltarActionPerformed);
 

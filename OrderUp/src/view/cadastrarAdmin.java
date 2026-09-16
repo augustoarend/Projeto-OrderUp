@@ -44,23 +44,32 @@ public class cadastrarAdmin extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
+        jPanel1.setBackground(new java.awt.Color(116, 39, 19));
+
         jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(241, 228, 220));
         jLabel1.setText("OrderUp!");
 
         jLabel2.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        jLabel2.setForeground(new java.awt.Color(241, 228, 220));
         jLabel2.setText("email:");
 
         jLabel3.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
+        jLabel3.setForeground(new java.awt.Color(241, 228, 220));
         jLabel3.setText("senha:");
 
+        inputEmail.setBackground(new java.awt.Color(241, 228, 220));
         inputEmail.addActionListener(this::inputEmailActionPerformed);
 
+        inputSenha.setBackground(new java.awt.Color(241, 228, 220));
         inputSenha.addActionListener(this::inputSenhaActionPerformed);
 
+        btnLogar.setBackground(new java.awt.Color(241, 228, 220));
         btnLogar.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         btnLogar.setText("CADASTRAR");
         btnLogar.addActionListener(this::btnLogarActionPerformed);
 
+        lblEntrarConta.setForeground(new java.awt.Color(241, 228, 220));
         lblEntrarConta.setText("Entre na sua conta aqui!");
         lblEntrarConta.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {

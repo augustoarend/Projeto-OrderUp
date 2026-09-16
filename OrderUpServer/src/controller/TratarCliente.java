@@ -133,8 +133,9 @@ public class TratarCliente extends Thread {
                         break;
                     }
                     case "listarProdutos": {
+                        int idAdmin = (int) in.readObject();
                         ProdutoDao produtoDao = new ProdutoDao(conexao);
-                        List<Produto> listaProdutos = produtoDao.listarProdutos();
+                        List<Produto> listaProdutos = produtoDao.listarProdutos(idAdmin);
                         out.writeObject(listaProdutos);
                         out.flush();
                         break;
@@ -148,9 +149,34 @@ public class TratarCliente extends Thread {
                         break;
                     }
                     case "listarCategorias": {
+                        int idAdmin = (int) in.readObject();
                         CategoriaDao categoriaDao = new CategoriaDao(conexao);
-                        List<Categoria> listaCategorias = categoriaDao.listarCategorias();
+                        List<Categoria> listaCategorias = categoriaDao.listarCategorias(idAdmin);
                         out.writeObject(listaCategorias);
+                        out.flush();
+                        break;
+                    }
+                    case "inserirCategoria": {
+                        Categoria categoria = (Categoria) in.readObject();
+                        CategoriaDao categoriaDao = new CategoriaDao(conexao);
+                        boolean sucesso = categoriaDao.inserirCategoria(categoria);
+                        out.writeObject(sucesso);
+                        out.flush();
+                        break;
+                    }
+                    case "excluirCategoria": {
+                        Integer idCategoria = (Integer) in.readObject();
+                        CategoriaDao categoriaDao = new CategoriaDao(conexao);
+                        boolean sucesso = categoriaDao.excluirCategoria(idCategoria);
+                        out.writeObject(sucesso);
+                        out.flush();
+                        break;
+                    }
+                    case "atualizarCategoria": {
+                        Categoria categoria = (Categoria) in.readObject();
+                        CategoriaDao categoriaDao = new CategoriaDao(conexao);
+                        boolean sucesso = categoriaDao.atualizarCategoria(categoria);
+                        out.writeObject(sucesso);
                         out.flush();
                         break;
                     }
@@ -175,6 +201,22 @@ public class TratarCliente extends Thread {
                         GarcomDao garcomDao = new GarcomDao(conexao);
                         int idAdmin = garcomDao.buscarIdAdminPorCpf(cpf);
                         out.writeObject(idAdmin);
+                        out.flush();
+                        break;
+                    }
+                    case "atualizarProduto": {
+                        Produto produto = (Produto) in.readObject();
+                        ProdutoDao produtoDao = new ProdutoDao(conexao);
+                        boolean sucesso = produtoDao.atualizarProduto(produto);
+                        out.writeObject(sucesso);
+                        out.flush();
+                        break;
+                    }
+                    case "excluirProduto": {
+                        Integer idProduto = (Integer) in.readObject();
+                        ProdutoDao produtoDao = new ProdutoDao(conexao);
+                        boolean sucesso = produtoDao.excluirProduto(idProduto);
+                        out.writeObject(sucesso);
                         out.flush();
                         break;
                     }

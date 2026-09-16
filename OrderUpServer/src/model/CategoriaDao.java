@@ -9,47 +9,42 @@ import java.util.List;
 import com.example.orderup.modelDominio.Categoria;
 
 public class CategoriaDao {
-    
+
     private Connection conexao;
 
     public CategoriaDao(Connection conexao) {
         this.conexao = conexao;
     }
 
-   public boolean inserirCategoria(Categoria categoria) {
-        String sql = "INSERT INTO Categoria (NomeCategoria) VALUES (?)";
-
+    public boolean inserirCategoria(Categoria categoria) {
+        String sql = "INSERT INTO Categoria (NomeCategoria, fk_Administrador_IdAdm) VALUES (?, ?)";
         try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
             stmt.setString(1, categoria.getNomeCategoria());
-
+            stmt.setInt(2, categoria.getAdministrador().getId());
             stmt.execute();
-            return true; 
-            
+            return true;
         } catch (SQLException e) {
             System.err.println("Erro ao cadastrar categoria: " + e.getMessage());
             return false;
         }
     }
 
-    public List<Categoria> listarCategorias() {
-        String sql = "SELECT * FROM Categoria ORDER BY nomeCategoria ASC";
+    public List<Categoria> listarCategorias(int idAdmin) {
+        String sql = "SELECT * FROM Categoria WHERE fk_Administrador_IdAdm = ? ORDER BY nomeCategoria ASC";
         List<Categoria> listaCategorias = new ArrayList<>();
-
-        try (PreparedStatement stmt = conexao.prepareStatement(sql);
-             ResultSet rs = stmt.executeQuery()) {
-
-            while (rs.next()) {
-                int idCategoria = rs.getInt("idCategoria");
-                String nomeCategoria = rs.getString("nomeCategoria");
-                
-                Categoria categoria = new Categoria(nomeCategoria, idCategoria);
-                listaCategorias.add(categoria);
+        try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+            stmt.setInt(1, idAdmin);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    int idCategoria = rs.getInt("idCategoria");
+                    String nomeCategoria = rs.getString("nomeCategoria");
+                    Categoria categoria = new Categoria(nomeCategoria, idCategoria);
+                    listaCategorias.add(categoria);
+                }
             }
-            
         } catch (SQLException e) {
             System.err.println("Erro ao listar categorias: " + e.getMessage());
         }
-        
         return listaCategorias;
     }
 
@@ -61,9 +56,22 @@ public class CategoriaDao {
 
             int linhasAfetadas = stmt.executeUpdate();
             return linhasAfetadas > 0;
-            
+
         } catch (SQLException e) {
             System.err.println("Erro ao excluir categoria: " + e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean atualizarCategoria(Categoria categoria) {
+        String sql = "UPDATE Categoria SET NomeCategoria = ? WHERE idCategoria = ?";
+        try (PreparedStatement stmt = conexao.prepareStatement(sql)) {
+            stmt.setString(1, categoria.getNomeCategoria());
+            stmt.setInt(2, categoria.getIdCategoria());
+            int linhasAfetadas = stmt.executeUpdate();
+            return linhasAfetadas > 0;
+        } catch (SQLException e) {
+            System.err.println("Erro ao atualizar categoria: " + e.getMessage());
             return false;
         }
     }

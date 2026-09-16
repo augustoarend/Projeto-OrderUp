@@ -40,29 +40,39 @@ public class telaPrincipal extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
+        jPanel1.setBackground(new java.awt.Color(116, 39, 19));
         jPanel1.setPreferredSize(new java.awt.Dimension(800, 300));
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
+        jLabel1.setForeground(new java.awt.Color(255, 255, 255));
         jLabel1.setText("OrderUp!");
 
+        btnPedidos.setBackground(new java.awt.Color(241, 228, 220));
         btnPedidos.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         btnPedidos.setText("PEDIDOS");
         btnPedidos.addActionListener(this::btnPedidosActionPerformed);
 
+        btnCategoria.setBackground(new java.awt.Color(241, 228, 220));
         btnCategoria.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         btnCategoria.setText("CATEGORIAS");
+        btnCategoria.addActionListener(this::btnCategoriaActionPerformed);
 
+        btnProduto.setBackground(new java.awt.Color(241, 228, 220));
         btnProduto.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         btnProduto.setText("PRODUTOS");
+        btnProduto.addActionListener(this::btnProdutoActionPerformed);
 
+        btnGarcom.setBackground(new java.awt.Color(241, 228, 220));
         btnGarcom.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         btnGarcom.setText("GARÇONS");
         btnGarcom.addActionListener(this::btnGarcomActionPerformed);
 
+        btnMesa.setBackground(new java.awt.Color(241, 228, 220));
         btnMesa.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
         btnMesa.setText("MESAS");
         btnMesa.addActionListener(this::btnMesaActionPerformed);
 
+        btnSair.setBackground(new java.awt.Color(241, 228, 220));
         btnSair.setText("SAIR");
         btnSair.addActionListener(this::btnSairActionPerformed);
 
@@ -71,21 +81,20 @@ public class telaPrincipal extends javax.swing.JFrame {
         jPanel1Layout.setHorizontalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(288, 288, 288)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(btnSair, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(230, 230, 230)
-                        .addComponent(jLabel1))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(288, 288, 288)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(btnCategoria, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnPedidos, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnProduto, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnGarcom, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(btnMesa, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                    .addComponent(btnCategoria, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnPedidos, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnProduto, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnGarcom, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnMesa, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(312, Short.MAX_VALUE))
+            .addGroup(jPanel1Layout.createSequentialGroup()
+                .addGap(336, 336, 336)
+                .addComponent(jLabel1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(btnSair, javax.swing.GroupLayout.PREFERRED_SIZE, 100, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(17, 17, 17))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -95,7 +104,7 @@ public class telaPrincipal extends javax.swing.JFrame {
                         .addGap(46, 46, 46)
                         .addComponent(jLabel1))
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addContainerGap()
+                        .addGap(15, 15, 15)
                         .addComponent(btnSair, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addGap(28, 28, 28)
                 .addComponent(btnPedidos, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -147,6 +156,19 @@ public class telaPrincipal extends javax.swing.JFrame {
         this.dispose();
         new loginAdmin().setVisible(true);
     }//GEN-LAST:event_btnSairActionPerformed
+
+    private void btnProdutoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProdutoActionPerformed
+        this.dispose();
+        produtos tela = new produtos();
+        tela.setVisible(true);
+    }//GEN-LAST:event_btnProdutoActionPerformed
+
+    private void btnCategoriaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCategoriaActionPerformed
+        // TODO add your handling code here:
+        this.dispose();
+        categorias tela = new categorias();
+        tela.setVisible(true);
+    }//GEN-LAST:event_btnCategoriaActionPerformed
 
     /**
      * @param args the command line arguments
