@@ -1,18 +1,13 @@
-
 package view;
 
 import com.example.orderup.modelDominio.Administrador;
 import controller.ConexaoController;
 
-/**
- * Ponto de entrada do cliente OrderUp; inicia a interface e mantém as informações da sessão do administrador.
- */
 public class OrderUpMain {
 
     public static ConexaoController conexaoCliente;
     public static Administrador administradorLogado;
 
-    // Ponto de entrada desta classe; configura a inicialização da aplicação ou da janela.
     public static void main(String[] args) {
 
         try {
@@ -38,7 +33,7 @@ public class OrderUpMain {
             );
 
             // Abre a tela de login
-            telaAdmOuCozinha login = new telaAdmOuCozinha();
+            loginAdmin login = new loginAdmin();
             login.setVisible(true);
 
         } catch (Exception e) {
