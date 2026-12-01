@@ -4,8 +4,12 @@ import controller.TratarCliente;
 import java.net.ServerSocket;
 import java.net.Socket;
 
+/**
+ * Ponto de entrada do servidor: inicializa a aplicação e disponibiliza o atendimento das conexões dos clientes.
+ */
 public class Principal {
 
+    // Ponto de entrada desta classe; configura a inicialização da aplicação ou da janela.
     public static void main(String[] args) {
         try {
             ServerSocket servidor = new ServerSocket(12345);
